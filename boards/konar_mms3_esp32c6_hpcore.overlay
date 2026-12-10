@@ -1,9 +1,13 @@
 /*
  * MMS3 Swiatloszczur: normal ESP32-C6 baseboard (LEDs on the PCA9555 @0x25)
- * + the One-Wire HAT ("Termoszczur", CH32V003 I2C slave @0x43) in slot 0.
+ * + the One-Wire HAT ("Termoszczur", CH32V003) in slot 0.
+ *
+ * The CH32 sits on the chainbus SPI (its I2C pins go to sensor connectors):
+ * SCK/MOSI/MISO = GPIO18/19/20 (board pinctrl), chainbus CS = GPIO23
+ * (baseboard U11 pin 36 -> connector pin 22 -> HAT bus switch -> CH32 PC4).
  */
 
-chainbus_i2c: &i2c0 {};
+chainbus_spi: &spi2 {};
 
 / {
     chainbus0: chainbus {
@@ -22,14 +26,15 @@ chainbus_i2c: &i2c0 {};
             label = "One-Wire HAT (CH32V003 light sensor)";
 
             /*
-             * The CH32V003 (0x43) has no Zephyr binding: src/light_hat.c
-             * talks to it with i2c_write_read() on this bridge device.
+             * The CH32V003 has no Zephyr binding: src/light_hat.c talks to
+             * it with spi_transceive() on this bridge, CS index 0.
              */
-            slot0_i2c: i2c-bridge {
-                compatible = "konar,mms-hat-i2c-bridge";
-                i2c-bus = <&chainbus_i2c>;
+            slot0_spi: spi-bridge {
+                compatible = "konar,mms-hat-spi-bridge";
+                spi-bus = <&chainbus_spi>;
                 #address-cells = <1>;
                 #size-cells = <0>;
+                cs-gpios = <&gpio0 23 GPIO_ACTIVE_LOW>;
             };
         };
     };

@@ -10,6 +10,7 @@
  */
 #include "discord.h"
 #include "ca_certs.h"
+#include "messages.h"
 #include "secrets.h"
 #include "wifi.h"
 
@@ -41,7 +42,11 @@ static const sec_tag_t sec_tags[] = { TAG_GTS_R4, TAG_GTS_R1, TAG_ISRG_X1, TAG_I
 
 struct msg {
 	char text[MSG_LEN];
+	int64_t queued_ms;   /* uptime when discord_send() was called */
 };
+
+/* A message sent this much later than it happened gets "(N min ago)" */
+#define LATE_MS (60 * 1000)
 K_MSGQ_DEFINE(msgq, sizeof(struct msg), QUEUE_LEN, 4);
 
 static char host[64];
@@ -119,13 +124,20 @@ out:
 }
 
 /* Returns the HTTP status (204 = OK) or a negative errno */
-static int post(const char *text)
+static int post(const char *text, int64_t queued_ms)
 {
-	static char payload[MSG_LEN + 32];
+	static char payload[MSG_LEN + 64];
 	static uint8_t recv_buf[512];
 	static const char *const headers[] = { "Connection: close\r\n", NULL };
 
-	snprintk(payload, sizeof(payload), "{\"content\":\"%s\"}", text);
+	int64_t age = k_uptime_get() - queued_ms;
+
+	if (age >= LATE_MS) {
+		snprintk(payload, sizeof(payload), "{\"content\":\"%s" MSG_LATE_SUFFIX "\"}", text,
+			 (int)(age / 60000));
+	} else {
+		snprintk(payload, sizeof(payload), "{\"content\":\"%s\"}", text);
+	}
 
 	int sock = connect_tls();
 	if (sock < 0) {
@@ -164,7 +176,7 @@ static void discord_thread(void *a, void *b, void *c)
 				k_sleep(K_SECONDS(1));
 			}
 
-			int status = post(m.text);
+			int status = post(m.text, m.queued_ms);
 			if (status == 200 || status == 204) {
 				LOG_INF("sent: %s", m.text);
 				break;
@@ -221,8 +233,14 @@ int discord_send(const char *text)
 {
 	struct msg m;
 
+	/* An empty message (e.g. MSG_* set to "") is switched off */
+	if (text == NULL || text[0] == '\0') {
+		return 0;
+	}
+
 	strncpy(m.text, text, sizeof(m.text) - 1);
 	m.text[sizeof(m.text) - 1] = '\0';
+	m.queued_ms = k_uptime_get();
 
 	if (k_msgq_put(&msgq, &m, K_NO_WAIT) != 0) {
 		LOG_WRN("queue full, dropped: %s", text);

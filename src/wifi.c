@@ -3,6 +3,8 @@
  * After a disconnect or a failed connect it retries every RETRY_S seconds.
  */
 #include "wifi.h"
+#include "discord.h"
+#include "messages.h"
 #include "secrets.h"
 
 #include <string.h>
@@ -20,6 +22,9 @@ LOG_MODULE_REGISTER(wifi, LOG_LEVEL_INF);
 static struct net_mgmt_event_callback wifi_cb;
 static struct net_mgmt_event_callback ipv4_cb;
 static atomic_t up;
+
+/* Uptime (ms) when an established connection was lost, -1 = not down */
+static int64_t down_since = -1;
 
 static void connect_work_fn(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(connect_work, connect_work_fn);
@@ -62,7 +67,9 @@ static void wifi_event(struct net_mgmt_event_callback *cb, uint64_t event, struc
 			LOG_INF("associated, waiting for DHCP");
 		}
 	} else if (event == NET_EVENT_WIFI_DISCONNECT_RESULT) {
-		atomic_set(&up, 0);
+		if (atomic_set(&up, 0) && down_since < 0) {
+			down_since = k_uptime_get();
+		}
 		LOG_WRN("disconnected, retry in %d s", RETRY_S);
 		k_work_reschedule(&connect_work, K_SECONDS(RETRY_S));
 	}
@@ -78,6 +85,16 @@ static void ipv4_event(struct net_mgmt_event_callback *cb, uint64_t event, struc
 		}
 		LOG_INF("online, IP %s", buf);
 		atomic_set(&up, 1);
+
+		/* DHCP renewals also land here: only report after a real drop */
+		if (down_since >= 0) {
+			char text[96];
+			int64_t s = (k_uptime_get() - down_since) / 1000;
+
+			snprintk(text, sizeof(text), MSG_WIFI_BACK, (int)(s / 60), (int)(s % 60));
+			discord_send(text);
+			down_since = -1;
+		}
 	}
 }
 

@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* One reading from the CH32V003 on the One-Wire HAT (I2C 0x43) */
+/* One reading from the CH32V003 on the One-Wire HAT (chainbus SPI) */
 struct light_reading {
 	bool     light;     /* PC3 logic level (digital light sensor) */
 	float    pd2_v;     /* PD2 voltage [V] */
