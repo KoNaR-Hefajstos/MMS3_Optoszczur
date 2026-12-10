@@ -1,0 +1,44 @@
+{
+    // MMS3 Zephyr tasks. All of them call ~/zephyrproject/mms (same script as Kate).
+    // The app = this folder (works whatever file is open).
+    // The board = app's .mms-board file, else konar_mms3/stm32f405xx.
+    "version": "2.0.0",
+    "options": { "env": { "MMS": "${userHome}/zephyrproject/mms" } },
+    "tasks": [
+        {
+            "label": "MMS: Build",
+            "type": "shell",
+            "command": "\"$MMS\" build \"${workspaceFolder}\"",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": { "base": "$gcc", "fileLocation": "absolute" }
+        },
+        {
+            "label": "MMS: Rebuild (clean)",
+            "type": "shell",
+            "command": "\"$MMS\" rebuild \"${workspaceFolder}\"",
+            "group": "build",
+            "problemMatcher": { "base": "$gcc", "fileLocation": "absolute" }
+        },
+        {
+            "label": "MMS: Build + Flash",
+            "type": "shell",
+            "command": "\"$MMS\" flash \"${workspaceFolder}\"",
+            "group": { "kind": "test", "isDefault": true },
+            "problemMatcher": { "base": "$gcc", "fileLocation": "absolute" }
+        },
+        {
+            "label": "MMS: Serial monitor",
+            "type": "shell",
+            "command": "\"$MMS\" monitor \"${workspaceFolder}\"",
+            "isBackground": true,
+            "problemMatcher": [],
+            "presentation": { "panel": "dedicated", "focus": true }
+        },
+        {
+            "label": "MMS: menuconfig",
+            "type": "shell",
+            "command": "\"$MMS\" menuconfig \"${workspaceFolder}\"",
+            "problemMatcher": []
+        }
+    ]
+}

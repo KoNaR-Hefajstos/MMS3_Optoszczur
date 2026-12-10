@@ -1,0 +1,10 @@
+{
+    // IntelliSense flags come from the last app built with mms (symlink updated on every build)
+    "configurations": [
+        {
+            "name": "Zephyr (last built app)",
+            "compileCommands": "${userHome}/zephyrproject/build/compile_commands.json"
+        }
+    ],
+    "version": 4
+}

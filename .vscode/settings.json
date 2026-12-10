@@ -1,0 +1,20 @@
+{
+    "files.associations": {
+        "*.overlay": "dts",
+        "*.dtsi": "dts",
+        "*.dts": "dts",
+        "prj.conf": "properties",
+        "*_defconfig": "properties"
+    },
+    "files.exclude": { "**/build": true },
+
+    // Builds go through the "MMS: ..." tasks (~/zephyrproject/mms), not the CMake Tools extension.
+    // Plain CMake can't configure a Zephyr app (no BOARD/modules) -> keep CMake Tools quiet here.
+    "cmake.configureOnOpen": false,
+    "cmake.configureOnEdit": false,
+    "cmake.automaticReconfigure": false,
+    "cmake.showOptionsMovedNotification": false,
+    "cmake.ignoreCMakeListsMissing": true,
+    "C_Cpp.default.configurationProvider": "",
+    "C_Cpp.default.compileCommands": "${userHome}/zephyrproject/build/compile_commands.json"
+}

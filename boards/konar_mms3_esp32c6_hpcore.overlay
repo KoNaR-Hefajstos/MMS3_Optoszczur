@@ -1,0 +1,41 @@
+/*
+ * MMS3 Swiatloszczur: normal ESP32-C6 baseboard (LEDs on the PCA9555 @0x25)
+ * + the One-Wire HAT ("Termoszczur", CH32V003 I2C slave @0x43) in slot 0.
+ */
+
+chainbus_i2c: &i2c0 {};
+
+/ {
+    chainbus0: chainbus {
+        compatible = "konar,mms-chainbus";
+        status = "okay";
+
+        /* HAT selects: slot 0..7 = GPIO 0, 1, 2, 3, 11, 10, 9, 8 */
+        cs-gpios = ESP32C6_SLOT_CS_GPIOS;
+
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        hat_light: hat@0 {
+            compatible = "konar,mms-hat";
+            reg = <0>;
+            label = "One-Wire HAT (CH32V003 light sensor)";
+
+            /*
+             * The CH32V003 (0x43) has no Zephyr binding: src/light_hat.c
+             * talks to it with i2c_write_read() on this bridge device.
+             */
+            slot0_i2c: i2c-bridge {
+                compatible = "konar,mms-hat-i2c-bridge";
+                i2c-bus = <&chainbus_i2c>;
+                #address-cells = <1>;
+                #size-cells = <0>;
+            };
+        };
+    };
+};
+
+/* Hardware RNG: TLS needs real entropy (else Zephyr falls back to a test RNG) */
+&trng0 {
+    status = "okay";
+};

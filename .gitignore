@@ -1,0 +1,5 @@
+# Zephyr builds go to ~/zephyrproject/build (mms wrapper); this one is IDE/CMake leftovers
+build/
+
+# Wi-Fi password + Discord webhook URL. Copy secrets.h.example to secrets.h.
+src/secrets.h
