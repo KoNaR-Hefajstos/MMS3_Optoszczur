@@ -18,15 +18,15 @@
 #define MSG_RESET_UNKNOWN    ""
 
 /* Light state change (main.c) */
-#define MSG_LIGHT_ON         "Szczur widzi człowieka"
-#define MSG_LIGHT_OFF        "Szczur zostaje sam"
+#define MSG_LIGHT_ON         "🟢 Szczur widzi człowieka (: "
+#define MSG_LIGHT_OFF        "🔴 Szczur zostaje sam ): "
 
 /* HAT stopped / started answering (main.c) */
-#define MSG_HAT_OFFLINE      "Płytka się odpięła albo zimne luty lol"
-#define MSG_HAT_BACK         "Dobra już git (:"
+#define MSG_HAT_OFFLINE      "Płytka z czujnikami się odpięła albo zimne luty moment lol"
+#define MSG_HAT_BACK         "Dobra już git [:"
 
 /* Wi-Fi reconnected after a drop (wifi.c). %d = minutes, %d = seconds */
-#define MSG_WIFI_BACK        ""
+#define MSG_WIFI_BACK        "... Ktoś mi wyłączył wi fi na %d minut"
 
 /* Appended to a message sent late (discord.c). %d = minutes */
-#define MSG_LATE_SUFFIX      " (%d minutów temu)"
+#define MSG_LATE_SUFFIX      " (%d minut temu)"
