@@ -5,7 +5,7 @@
 Potrzebujesz tak
 1. [Płytki MMS3 ESP32 C6](https://github.com/Themuse061/MMS3_MCU_ESP32-C6)
 2. [I wpiętej w niej hat'a ONE WIRE](https://github.com/Themuse061/MMS3_Hat_One_Wire)
-3. W slot #4 i #5 na hat'ie wlutuj fotorezystory do arduino między pin GND i SIG
+3. W slot #4 i #5 na hat'ie wlutuj fotorezystory (te takie do arduino) między pin GND i SIG
 
 ## SW Setup
 
