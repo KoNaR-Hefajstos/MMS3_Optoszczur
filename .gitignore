@@ -2,4 +2,4 @@
 build/
 
 # Wi-Fi password + Discord webhook URL. Copy secrets.h.example to secrets.h.
-src/secrets.h
+MMS3_ESP32_C6/src/secrets.h
